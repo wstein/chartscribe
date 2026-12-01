@@ -461,10 +461,12 @@ func stepsOf(job string) []step {
 	return out
 }
 
+const setupGoPin = "actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0"
+
 // allowedActions is every action the workflow may use, with its exact pin.
 var allowedActions = map[string]bool{
-	"actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1":                true,
-	"actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0":                true,
+	"actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1": true,
+	setupGoPin: true,
 	"actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2":         true,
 	"actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2":       true,
 	"actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2": true,
@@ -576,7 +578,7 @@ func TestWeakeningTheWorkflowIsCaught(t *testing.T) {
 		{"persist-credentials true", "persist-credentials: false", "persist-credentials: true", "persist-credentials"},
 		{"expression in run", `          sh .github/scripts/release-verify.sh go`, "", ""},
 		{"swallowed failure", `sh .github/scripts/release-smoke.sh "$VERSION" "$dist/cscribe_${plain}_${TARGET}.$EXT"`, `sh .github/scripts/release-smoke.sh "$VERSION" "$dist/cscribe_${plain}_${TARGET}.$EXT" || true`, "|| true"},
-		{"unlisted action", "actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0", "actions/setup-go@0000000000000000000000000000000000000000 # v7.0.0", "allowed list"},
+		{"unlisted action", setupGoPin, "actions/setup-go@0000000000000000000000000000000000000000 # v7.1.0", "allowed list"},
 		{"package appended to the qemu install", "--no-install-recommends qemu-user\n", "--no-install-recommends qemu-user curl\n", "apt-get"},
 		{"other apt-get", "sudo apt-get update\n", "sudo apt-get update\n          sudo apt-get install -y curl\n", "apt-get"},
 		{"no strict mode", "          set -euo pipefail\n          sudo apt-get update", "          sudo apt-get update", "set -euo pipefail"},
